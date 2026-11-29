@@ -208,7 +208,66 @@ Amazon S3のバージョニングとは、1つのバケット内で同じオブ�
 
 <!-- 基礎・実装・発展のどれか1つに取り組めば完了です。 -->
 
-- 取り組んだレベル：基礎 / 実装 / 発展
-- やったこと：
+- 取り組んだレベル：基礎
+- やったこと：get_lecture_summaryをMCPサーバーに追加
 - 結果：
-- 気づき・疑問：
+
+### list-toolsの結果
+```text
+uv run python -m app.mcp_agent --list-tools                                                                                                    
+[server] glossary: コマンドで起動（uv run python -m app.mcp_server）
+[server] fetch: コマンドで起動（uvx mcp-server-fetch==2026.11.11 --no-readability-js）
+[server] aws: URL に接続（https://knowledge-mcp.global.api.aws）
+モデルに見えているツール: 8 個
+
+[glossary_search_glossary]
+  講座の用語集から用語を検索し、定義と、どの回で扱うかを返す。
+  
+  AIエンジニアリングの用語や、この講座（AIE2026）に固有の言葉について
+  答える前に使うこと。query には調べたい用語を1つだけ入れる（例: "LoRA"）。
+  引数: {"query": {"title": "Query", "type": "string"}}
+
+[glossary_get_lecture_summary]
+  指定した回（1始まりの整数）の講義の要点を返す。
+  
+  「第3回では何を学ぶ？」のように、回の内容や関係を聞かれたときに使う。
+  引数: {"lecture": {"title": "Lecture", "type": "integer"}}
+```
+
+### mcp_agent経由の動作確認
+```text
+uv run python -m app.mcp_agent --trace "第2回では何を学びますか？"
+uv run pytest -q
+[server] glossary: コマンドで起動（uv run python -m app.mcp_server）
+[server] fetch: コマンドで起動（uvx mcp-server-fetch==2026.11.11 --no-readability-js）
+[server] aws: URL に接続（https://knowledge-mcp.global.api.aws）
+[model] gemini-3.5-flash-lite
+[tools] MCP サーバー（app/mcp_servers.json）
+第2回では「**ファインチューニングとLoRA**」について学びます。
+
+### 主な内容
+1. **事前学習とファインチューニング**
+   - 事前学習とファインチューニングの違い、およびファインチューニングが向く場面・向かない場面の理解。
+2. **SFT（教師あり微調整）**
+   - 入力と望ましい出力のペアを用いて学習させる手法とその注意点。
+3. **PEFTとLoRA**
+   - すべてのパラメータを更新するのではなく、小さな低ランク行列だけを効率的に学習させる「LoRA」の仕組み。
+4. **QLoRAとの関係**
+   - 4bit量子化とLoRAを組み合わせた手法の考え方。
+5. **演習**
+   - Google Colab上で小さなモデルを架空FAQのデータでLoRA学習させ、学習の前後で出力の変化を比較します。
+
+関係する回：第2回
+
+--- trace ---
+[tool call]   glossary_get_lecture_summary({'lecture': 2})
+[tool return] glossary_get_lecture_summary -> # 第2回 ファインチューニングとLoRA
+
+## この回のねらい
+
+- 事前学習とファインチューニングの違い、ファインチューニングが向く場面と向かない場面を理解する
+- LoRAの考え方を理解し、Google Colab上で小さなモデルを…
+[usage] 入力 5,942 tokens / 出力 230 tokens / モデル応答 2 回
+```
+
+- 気づき・疑問： tool call向け、MCPサーバ向けどちらも実装自体は共通化できるので、自作したtoolを複数人が関わるプロジェクトでMCPサーバで公開するなど、シームレスにtoolを使い回せるのが便利な点だと思った。
