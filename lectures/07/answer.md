@@ -4,23 +4,76 @@
 
 <!-- アカウント ID・メールアドレス・トークン・パスワード・画面の URL は書かないでください。`aws sts get-caller-identity` の `Arn` にはメールアドレスが含まれるので貼りません。plan は、problem.md の STEP 3 の手順 5 のコマンド（`terraform show -no-color day7.tfplan | sed ...`）の結果から貼ります。終わらなかった STEP は、空欄のままでかまいません。 -->
 
-- STEP 3 の plan の最後の行：
+- STEP 3 の plan の最後の行：`Plan: 36 to add, 0 to change, 0 to destroy.`
 - STEP 3 の plan のうち、`aws_lambda_function.chat` のブロック（`# aws_lambda_function.chat will be created` の行から、対応する `}` まで）：
 
 ```text
+  # aws_lambda_function.chat will be created
+  + resource "aws_lambda_function" "chat" {
+      + architectures                  = (known after apply)
+      + arn                            = (known after apply)
+      + code_sha256                    = (known after apply)
+      + filename                       = "./.build/chat_lambda.zip"
+      + function_name                  = "simplechat-chat"
+      + handler                        = "index.lambda_handler"
+      + id                             = (known after apply)
+      + invoke_arn                     = (known after apply)
+      + last_modified                  = (known after apply)
+      + memory_size                    = 128
+      + package_type                   = "Zip"
+      + publish                        = false
+      + qualified_arn                  = (known after apply)
+      + qualified_invoke_arn           = (known after apply)
+      + region                         = "us-east-1"
+      + reserved_concurrent_executions = -1
+      + response_streaming_invoke_arn  = (known after apply)
+      + role                           = (known after apply)
+      + runtime                        = "python3.14"
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      + skip_destroy                   = false
+      + source_code_hash               = "brxEawySDbKyPxuBaYHMWxOTTst568fAsfmeVyulcu0="
+      + source_code_size               = (known after apply)
+      + tags_all                       = {
+          + "Environment" = "Dev"
+          + "ManagedBy"   = "Terraform"
+          + "Project"     = "simplechat"
+        }
+      + timeout                        = 30
+      + version                        = (known after apply)
 
+      + environment {
+          + variables = {
+              + "MODEL_ID"                = "us.amazon.nova-lite-v1:0"
+              + "SHARED_BEDROCK_ROLE_ARN" = "arn:aws:iam::<ACCOUNT_ID>:role/simplechat-shared-bedrock"
+            }
+        }
+
+      + ephemeral_storage (known after apply)
+
+      + logging_config (known after apply)
+
+      + tracing_config (known after apply)
+    }
 ```
 
-- STEP 4 の apply の最後の行：
-- STEP 4 の `cloudfront_distribution_id`：
-- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：
+- STEP 4 の apply の最後の行：`Apply complete! Resources: 36 added, 0 changed, 0 destroyed.`
+- STEP 4 の `cloudfront_distribution_id`：`ERBBESESRA1O`
+- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：`HTTP/2 401`（本文は `{"message":"Unauthorized"}`）
 - STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
 
 ```text
-
+2026-12-06T03:07:40.156000+00:00 2026/12/06/[$LATEST]276b898b92fc4fb68230e844708e31d1 Using model: us.amazon.nova-lite-v1:0
+2026-12-06T03:07:41.969000+00:00 2026/12/06/[$LATEST]276b898b92fc4fb68230e844708e31d1 Switching to the shared Bedrock role (temporary, for lecture 7): arn:aws:iam::801829805030:role/simplechat-shared-bedrock
+2026-12-06T03:07:43.528000+00:00 2026/12/06/[$LATEST]276b898b92fc4fb68230e844708e31d1 Bedrock response: {"output": {"message": {"content": [{"text": "おはようございます！今日も素晴らしい一日になりますように。何か特別なことを予定していますか、それとも今日はリラックスした一日にしましょうか？何かお手伝いできることがあれば教えてくださいね。"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 4, "outputTokens": 48, "totalTokens": 52, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-06T03:07:43.537000+00:00 2026/12/06/[$LATEST]276b898b92fc4fb68230e844708e31d1 REPORT RequestId: eabb023a-49bc-4cbd-ad72-d6fd83bde5c1    Duration: 5287.71 ms    Billed Duration: 5664 ms Memory Size: 128 MB      Max Memory Used: 92 MB  Init Duration: 376.00 ms
+2026-12-06T03:13:52.998000+00:00 2026/12/06/[$LATEST]713a2267809346a9af315b67d7f8b512 Using model: us.amazon.nova-lite-v1:0
+2026-12-06T03:13:54.791000+00:00 2026/12/06/[$LATEST]713a2267809346a9af315b67d7f8b512 Switching to the shared Bedrock role (temporary, for lecture 7): arn:aws:iam::801829805030:role/simplechat-shared-bedrock
+2026-12-06T03:13:56.280000+00:00 2026/12/06/[$LATEST]713a2267809346a9af315b67d7f8b512 Bedrock response: {"output": {"message": {"content": [{"text": "なんだか、というときは何か気分が乗らないときや、ちょっと困惑しているときでしょうか。具体的に何が気になるのか、話してみるとスッキリすることがありますよ。また、お手伝いできることがあればぜひ教えてくださいね！"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 59, "outputTokens": 57, "totalTokens": 116, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-06T03:13:56.297000+00:00 2026/12/06/[$LATEST]713a2267809346a9af315b67d7f8b512 REPORT RequestId: 32be298f-e110-4536-922b-994011c91a36    Duration: 5146.23 ms    Billed Duration: 5500 ms Memory Size: 128 MB      Max Memory Used: 92 MB  Init Duration: 353.24 ms
 ```
 
-- 気づき・疑問：
+- 気づき・疑問：インフラをコードで管理できる Terraform の利便性を感じた。コード管理になることで、設計ドキュメントよりもブレが少なく、差分管理がしやすいメリットがある。また、デプロイ先のクラウドと .tf ファイルの差分から自動でプランが作れるのはとても便利。コーディングエージェントを扱える昨今、より Terraform のような IaC が強力になっていると思った。
 
 ## 宿題
 
